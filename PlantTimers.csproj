@@ -4,7 +4,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>PlantTimers</AssemblyName>
     <Product>Plant Timers</Product>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <LangVersion>latest</LangVersion>
     <Platform>win-x64</Platform>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
