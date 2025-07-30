@@ -1,0 +1,32 @@
+﻿[general]
+repository = "https://thunderstore.io"
+
+[package]
+namespace = "smrkn"
+name = "PlantTimers"
+versionNumber = "0.1.0"
+description = "Overhead timers for growing plants and dry plot monitoring"
+websiteUrl = "https://github.com/csh/lens-island-plant-timers"
+
+[package.dependencies]
+BepInEx-BepInExPack_LensIsland = "5.4.2303"
+
+[build]
+icon = "icon.png"
+
+[[build.copy]]
+source = "LICENSE"
+target = "LICENSE"
+
+[[build.copy]]
+source = "./bin/Release/PlantTimers.dll"
+target = "BepInEx/plugins/PlantTimers.dll"
+
+[publish]
+categories = [
+    "mods"
+]
+
+communities = [
+    "lens-island"
+]

@@ -5,9 +5,11 @@
     <AssemblyName>PlantTimers</AssemblyName>
     <Product>Plant Timers</Product>
     <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
     <Platform>win-x64</Platform>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <LangVersion>latest</LangVersion>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <RestoreAdditionalProjectSources>
       https://api.nuget.org/v3/index.json;
       https://nuget.bepinex.dev/v3/index.json;
@@ -25,8 +27,8 @@
     <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
     <PackageReference Include="BepInEx.Core" Version="5.*" />
     <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
-    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.*" PrivateAssets="all" />
-    <PackageReference Include="LensIsland.GameLibs" Version="2025.7.10-r.1"/>
+    <PackageReference Include="LensIsland.GameLibs" Version="2025.7.10-r.1" PrivateAssets="all"/>
+    <PackageReference Include="DotNet.ReproducibleBuilds" Version="1.2.25" PrivateAssets="all"/>
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
@@ -41,24 +43,21 @@
   <Target Name="CopyPluginToGame" AfterTargets="Build" Condition="'$(CI)' != 'true'">
     <PropertyGroup>
       <PluginOutputPath>$(OutputPath)\$(AssemblyName).dll</PluginOutputPath>
-      <PdbOutputPath>$(OutputPath)\$(AssemblyName).pdb</PdbOutputPath>
       <BepInExPluginDir Condition="'$(BepInExPluginDir)' == ''">$(GamePath)\BepInEx\plugins\</BepInExPluginDir>
       <ScriptEnginePath>$(BepInExPluginDir)\ScriptEngine.dll</ScriptEnginePath>
     </PropertyGroup>
-    
+
     <Message Condition="Exists('$(ScriptEnginePath)')" Importance="high" Text="ScriptEngine detected"/>
-    
+
     <PropertyGroup Condition="Exists('$(ScriptEnginePath)')">
       <BepInExOutputDir>$(GamePath)\BepInEx\scripts\</BepInExOutputDir>
     </PropertyGroup>
-    
+
     <PropertyGroup Condition="!Exists('$(ScriptEnginePath)')">
       <BepInExOutputDir>$(GamePath)\BepInEx\plugins\</BepInExOutputDir>
     </PropertyGroup>
-    
+
     <Message Importance="high" Text="Copying $(PluginOutputPath) to $(BepInExOutputDir)" />
-    
     <Copy SourceFiles="$(PluginOutputPath)" DestinationFolder="$(BepInExOutputDir)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="$(PdbOutputPath)" DestinationFolder="$(BepInExOutputDir)" SkipUnchangedFiles="true" />
   </Target>
 </Project>

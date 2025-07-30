@@ -28,7 +28,6 @@ public abstract class TooltipBase : MonoBehaviour
         Canvas = new GameObject("TooltipCanvas");
         Canvas.transform.SetParent(transform, false);
         Canvas.transform.localPosition = new Vector3(0, VerticalOffset, 0);
-        Canvas.layer = LayerMask.NameToLayer("UI");
         
         var canvas = Canvas.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
