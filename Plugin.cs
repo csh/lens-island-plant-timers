@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -33,7 +34,7 @@ public class PlantTimerPlugin : BaseUnityPlugin
         
         _dryLabelColour = Config.Bind("Colour", "Watering Reminder", "0.95, 0.35, 0.45, 1.0");
         _dryLabelColour.SettingChanged += UpdateDryLabelColour;
-        DryLabelColour = ParseColour(_harvestLabelColour.Value) ?? new Color(0.95f, 0.35f, 0.45f, 1.0f);
+        DryLabelColour = ParseColour(_dryLabelColour.Value) ?? new Color(0.95f, 0.35f, 0.45f, 1.0f);
         
         _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
         _harmony.PatchAll(typeof(FarmPlotPatches));
@@ -44,6 +45,11 @@ public class PlantTimerPlugin : BaseUnityPlugin
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
+    private static bool TryParseChannel(string value, out float channel)
+    {
+        return float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out channel);
+    }
+
     private static Color? ParseColour(string colour)
     {
         try
@@ -51,15 +57,15 @@ public class PlantTimerPlugin : BaseUnityPlugin
             var values = colour.Split(',');
             if (values.Length != 3 && values.Length != 4) return null;
         
-            if (!float.TryParse(values[0], out var r) ||
-                !float.TryParse(values[1], out var g) ||
-                !float.TryParse(values[2], out var b))
+            if (!TryParseChannel(values[0], out var r) ||
+                !TryParseChannel(values[1], out var g) ||
+                !TryParseChannel(values[2], out var b))
             {
                 return null;
             }
 
             var a = 1.0f;
-            if (values.Length == 4 && !float.TryParse(values[3], out a))
+            if (values.Length == 4 && !TryParseChannel(values[3], out a))
             {
                 return null;
             }

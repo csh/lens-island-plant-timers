@@ -12,15 +12,14 @@ public static class FarmingExtensions
         if (plant.fullGrown)
             return true;
 
-        var renderers = plant.transform.GetComponentsInChildren<Renderer>();
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        foreach (var renderer in renderers)
-        {
-            if (renderer.name == "Plant_Sparkle")
-                return true;
-        }
+        // Use growthStages, not currentStage, which gives a death stage for a dead plant.
+        var stages = plant.growthStages;
+        return plant.stageNum < stages.Length && stages[plant.stageNum].IsSparkle();
+    }
 
-        return false;
+    public static bool IsSparkle(this PlantStage stage)
+    {
+        return stage != null && stage.obj && stage.obj.name.Contains("Sparkle");
     }
 
     public static bool HasGrowingPlants(this FarmPlot plot)

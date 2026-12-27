@@ -29,17 +29,17 @@ public class HarvestTooltip : TooltipBase
             }
 
             /*
-             * There are two stages indicative of a fully grown plant.
+             * A plant is harvestable from its Sparkle stage, or from its final stage if it has
+             * no Sparkle stage. Fruit trees have no Sparkle stage.
              *
-             * - The _Sparkle stage providing the harvestable VFX lasting for half a game day.
-             * - The actual final growth stage.
-             *
-             * Failing to account for the Sparkle stage will yield dayDuration/2 leftover on
-             * the timer when a plant reaches a harvestable form.
+             * Do not count the Sparkle stage. Its duration would stay on the timer when the
+             * plant becomes harvestable.
              */
-            for (var i = _plant.stageNum + 1; i < Math.Max(0, _plant.growthStages.Length - 2); i++)
+            for (var i = _plant.stageNum + 1; i < _plant.growthStages.Length - 1; i++)
             {
                 var futureStage = _plant.growthStages[i];
+                if (futureStage.IsSparkle()) break;
+
                 var stageDuration = futureStage.duration;
 
                 if (current.enriched)
@@ -82,6 +82,7 @@ public class HarvestTooltip : TooltipBase
     internal override bool ShouldBeVisible()
     {
         if (!_plant) return false;
+        if (_plant.isDead) return false;
         if (_plant.farm is null) return false;
         if (_plant.farm.isDry) return false;
         return _plant.IsGrown() == false;
