@@ -4,7 +4,7 @@ repository = "https://thunderstore.io"
 [package]
 namespace = "smrkn"
 name = "PlantTimers"
-versionNumber = "0.1.0"
+versionNumber = "0.1.1"
 description = "Overhead timers for growing plants and dry plot monitoring"
 websiteUrl = "https://github.com/csh/lens-island-plant-timers"
 
