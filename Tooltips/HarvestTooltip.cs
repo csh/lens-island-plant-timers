@@ -1,4 +1,5 @@
 using System;
+using FlowStudio.WorldEvent;
 using UnityEngine;
 
 namespace PlantTimers.Tooltips;
@@ -52,7 +53,13 @@ public class HarvestTooltip : TooltipBase
                     );
                 }
 
-                if (current.fastGrowthActive)
+                // The time that is left before this stage is also the offset of its start from now.
+                var stageStartTime = new TimeData
+                {
+                    timeInDays = currentTime.timeInDays + totalRemainingDays
+                };
+
+                if (WillGrowFast(futureStage, stageStartTime))
                 {
                     stageDuration.timeInDays *= futureStage.fastGrowthTimeMultiplier;
                 }
@@ -66,6 +73,28 @@ public class HarvestTooltip : TooltipBase
             };
             return timeLeft;
         }
+    }
+
+    /*
+     * The game checks each stage separately. A stage grows fast only if the event overlaps it.
+     *
+     * The game records the start time of an event when the event ends. Thus, WorldEventWasActive
+     * does not know about an event that is active now. This method does not predict the next event.
+     */
+    private static bool WillGrowFast(PlantStage stage, TimeData stageStartTime)
+    {
+        var worldEvent = stage.fastGrowthWorldEvent;
+
+        if (WorldEventManager.EventPeriodActive(worldEvent))
+        {
+            var eventData = WorldEventManager.Instance.GetEventData(worldEvent);
+            if (eventData != null && stageStartTime <= eventData.loadedData.lastTimeStarted + eventData.length)
+            {
+                return true;
+            }
+        }
+
+        return WorldEventManager.WorldEventWasActive(worldEvent, stageStartTime, stageStartTime + stage.duration);
     }
 
     public void SetPlant(Plant plant)
